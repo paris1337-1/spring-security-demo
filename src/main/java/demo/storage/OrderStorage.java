@@ -10,6 +10,9 @@ public class OrderStorage {
         all.put(order.id(),order);
         byOwner.computeIfAbsent(order.owner(), k -> new TreeMap<>()).put(order.id(),order);
     }
+    public synchronized long count(String owner, boolean admin) {
+        return admin ? all.size() : byOwner.getOrDefault(owner, Collections.emptyNavigableMap()).size();
+    }
     public synchronized Order get(long id) { return all.get(id); }
     public synchronized boolean delete(long id) {
         Order order = all.remove(id);
