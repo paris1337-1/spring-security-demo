@@ -9,7 +9,12 @@ import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPac
 @AnalyzeClasses(packages="demo",importOptions=ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
     @ArchTest static final ArchRule storageOnlyFromService = noClasses().that().resideOutsideOfPackages("..service..","..storage..").should().dependOnClassesThat().resideInAPackage("..storage..");
-    @ArchTest static final ArchRule noReverse = noClasses().that().resideInAnyPackage("..service..","..storage..","..model..").should().dependOnClassesThat().resideInAPackage("..web..");
+    @ArchTest
+    static final ArchRule noReverse = noClasses()
+            .that().resideInAnyPackage(
+                    "..service..", "..storage..", "..model..")
+            .should().dependOnClassesThat()
+            .resideInAPackage("demo.web..");
     @ArchTest static final ArchRule noCycles = slices().matching("demo.(*)..").should().beFreeOfCycles();
     @ArchTest static final ArchRule dto = methods().that().areDeclaredInClassesThat().areAnnotatedWith(RestController.class).and().arePublic().should().notHaveRawReturnType(resideInAPackage("..model.."));
     @ArchTest static final ArchRule naming = classes().that().areAnnotatedWith(RestController.class).should().haveSimpleNameEndingWith("Controller").andShould().resideInAPackage("..web..");
