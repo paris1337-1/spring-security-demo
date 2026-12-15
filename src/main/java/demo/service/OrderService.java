@@ -21,7 +21,6 @@ public class OrderService {
         for(int i=0;i<seedCount;i++) storage.put(Order.migrate(ids.incrementAndGet(),"user1","Item "+i,1));
     }
     public boolean admin(Authentication a) { return a.getAuthorities().stream().anyMatch(x -> x.getAuthority().equals("ROLE_ADMIN")); }
-    public long count(Authentication a) { return storage.count(a.getName(), admin(a)); }
     public Order get(long id) { var o=storage.get(id); if(o==null) throw new ResponseStatusException(HttpStatus.NOT_FOUND); return o; }
     public List<Order> list(Authentication a, Integer page, Integer size) {
         if(page==null && size==null) return storage.list(a.getName(),admin(a),0,Long.MAX_VALUE,optimized);

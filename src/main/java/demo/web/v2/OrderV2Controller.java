@@ -17,8 +17,6 @@ public class OrderV2Controller {
     public record OrderResponse(long id,String owner,ProductDto item,int quantity){
         static OrderResponse of(Order o){return new OrderResponse(o.id(),o.owner(),new ProductDto(o.product().name()),o.quantity());}
     }
-    public record CountResponse(long count) {}
-    @GetMapping("/count") public CountResponse count(Authentication a) { return new CountResponse(service.count(a)); }
     @GetMapping public List<OrderResponse> list(Authentication a,@RequestParam(required=false) Integer page,@RequestParam(required=false) Integer size){return service.list(a,page,size).stream().map(OrderResponse::of).toList();}
     @GetMapping("/{id}") @PreAuthorize("hasRole('ADMIN') or @ownership.isOwner(#id, authentication)")
     public OrderResponse get(@PathVariable long id){return OrderResponse.of(service.get(id));}
