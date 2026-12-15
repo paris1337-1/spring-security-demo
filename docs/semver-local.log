@@ -1,0 +1,11 @@
+$ python scripts/test_semver.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
+
+$ python scripts/semver.py v1.0.0 "feat: add order count"
+v1.1.0 MINOR
+
+Local execution only; not GitHub Actions.

@@ -1,0 +1,49 @@
+name: Architecture CI and SemVer
+on:
+  push:
+    branches: [main, ci-versioning]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ci-verify-and-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Build and run all tests
+        run: mvn -B verify
+      - name: Test SemVer rules
+        run: python3 scripts/test_semver.py
+      - name: Calculate next version
+        id: semver
+        shell: bash
+        run: |
+          LAST_TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null || echo v1.0.0)
+          MSG=$(git log -1 --pretty=%B)
+          read -r NEXT_VER KIND <<< "$(python3 scripts/semver.py "$LAST_TAG" "$MSG")"
+          test -n "$NEXT_VER"
+          echo "next_version=$NEXT_VER" >> "$GITHUB_OUTPUT"
+          echo "Detected change: $KIND -> Next version: $NEXT_VER"
+      - name: Package versioned JAR
+        env:
+          VER: ${{ steps.semver.outputs.next_version }}
+        run: |
+          mvn -B versions:set -DnewVersion="${VER#v}" -DgenerateBackupPoms=false
+          mvn -B package -DskipTests
+          mkdir -p release
+          cp "target/security-demo-${VER#v}.jar" "release/security-demo-${VER}.jar"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: security-demo-${{ steps.semver.outputs.next_version }}
+          path: release/*.jar
+          if-no-files-found: error

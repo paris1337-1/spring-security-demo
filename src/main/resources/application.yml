@@ -1,0 +1,16 @@
+demo:
+  optimized: ${OPTIMIZED:true}
+  seed-count: ${SEED_COUNT:2000}
+  user-password: ${USER_PASSWORD}
+  admin-password: ${ADMIN_PASSWORD}
+server:
+  port: 8085
+  address: 127.0.0.1
+  error:
+    include-stacktrace: never
+    include-message: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
